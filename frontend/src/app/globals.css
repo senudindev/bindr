@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+:root {
+  --background: #231f20;
+  --foreground: #e8dcc5;
+  --border: #3a3331;
+  --surface: #2d2826;
+  --surface-elevated: #2d2826;
+  --input: #2d2826;
+  --primary: #b8860b;
+  --primary-foreground: #1a1716;
+  --secondary: #3a3331;
+  --secondary-foreground: #e8dcc5;
+  --muted: #3a3331;
+  --muted-foreground: #8c8173;
+  --accent: #b8860b;
+  --accent-foreground: #1a1716;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.surface-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.input-field {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.input-field:focus {
+  outline: 1px solid var(--primary);
+  border-color: var(--primary);
+}
+
+.button-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 600;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.button-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.button-secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 16px;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.button-secondary:hover {
+  border-color: var(--primary);
+  color: var(--secondary-foreground);
+}
+
+.button-ghost {
+  background: transparent;
+  color: var(--muted-foreground);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.button-ghost:hover {
+  color: var(--foreground);
+}

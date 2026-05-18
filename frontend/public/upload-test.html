@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bindr Upload Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0d0d0c;
+            color: #f1f1ef;
+        }
+        h1 { color: #e6e6e1; }
+        .section {
+            background: #141413;
+            border: 1px solid #2a2a28;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #2a2a28;
+            background: #1b1b1a;
+            color: #f1f1ef;
+            font-size: 14px;
+        }
+        button {
+            background: #f1f1ef;
+            color: #0d0d0c;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .error { color: #ff6b6b; }
+        .success { color: #51cf66; }
+        .log {
+            background: #1b1b1a;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎵 Bindr Multimedia Upload Test</h1>
+    
+    <div class="section">
+        <h3>1. Login (Get Token)</h3>
+        <input type="text" id="username" placeholder="Username" value="admin">
+        <input type="password" id="password" placeholder="Password" value="password123">
+        <button onclick="login()">Login</button>
+        <div id="loginResult"></div>
+    </div>
+
+    <div class="section">
+        <h3>2. Upload File</h3>
+        <input type="text" id="title" placeholder="Judul file (contoh: Atomic Habits)">
+        <input type="file" id="fileInput" accept=".pdf,.mp3">
+        <button onclick="uploadFile()" id="uploadBtn" disabled>Upload to Google Drive</button>
+        <div id="uploadResult"></div>
+    </div>
+
+    <div class="section">
+        <h3>3. Library List</h3>
+        <button onclick="loadLibrary()">Refresh Library</button>
+        <div id="libraryList"></div>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        let token = localStorage.getItem('bindr_token') || '';
+        
+        function log(msg, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const color = type === 'error' ? '#ff6b6b' : type === 'success' ? '#51cf66' : '#f1f1ef';
+            logDiv.innerHTML += `<div style="color: ${color}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        async function login() {
+            try {
+                const res = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    token = data.token;
+                    localStorage.setItem('bindr_token', token);
+                    document.getElementById('loginResult').innerHTML = `<span class="success">Login berhasil! Token disimpan.</span>`;
+                    document.getElementById('uploadBtn').disabled = false;
+                    log('Login berhasil', 'success');
+                } else {
+                    document.getElementById('loginResult').innerHTML = `<span class="error">Error: ${data.message}</span>`;
+                    log('Login gagal: ' + data.message, 'error');
+                }
+            } catch (err) {
+                log('Login error: ' + err.message, 'error');
+            }
+        }
+
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const title = document.getElementById('title').value;
+            const file = fileInput.files[0];
+            
+            if (!file || !title) {
+                log('Pilih file dan isi judul terlebih dahulu!', 'error');
+                return;
+            }
+
+            try {
+                log('1. Meminta upload URL...');
+                const urlRes = await fetch(`${API_URL}/multimedia/upload-url`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        fileName: file.name,
+                        mimeType: file.type || 'application/octet-stream'
+                    })
+                });
+
+                if (!urlRes.ok) {
+                    const err = await urlRes.text();
+                    throw new Error('Gagal mendapatkan upload URL: ' + err);
+                }
+
+                const { uploadUrl } = await urlRes.json();
+                log('2. Upload URL diterima. Mengupload ke Google Drive...');
+
+                const uploadRes = await fetch(uploadUrl, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': file.type || 'application/octet-stream'
+                    },
+                    body: file
+                });
+
+                if (!uploadRes.ok) {
+                    throw new Error('Upload ke Google Drive gagal: ' + uploadRes.status);
+                }
+
+                const uploaded = await uploadRes.json();
+                log('3. File terupload. Menyimpan metadata...', 'success');
+
+                const saveRes = await fetch(`${API_URL}/multimedia/save`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        title,
+                        driveFileId: uploaded.id,
+                        mimeType: uploaded.mimeType || file.type,
+                        size: uploaded.size ? Number(uploaded.size) : file.size,
+                        originalFileName: file.name
+                    })
+                });
+
+                if (!saveRes.ok) {
+                    const err = await saveRes.text();
+                    throw new Error('Gagal menyimpan metadata: ' + err);
+                }
+
+                const saved = await saveRes.json();
+                document.getElementById('uploadResult').innerHTML = 
+                    `<span class="success">Upload berhasil! ID: ${saved._id}</span>`;
+                log('Upload selesai! File ID: ' + saved._id, 'success');
+                
+                fileInput.value = '';
+                document.getElementById('title').value = '';
+                loadLibrary();
+
+            } catch (err) {
+                log('Upload error: ' + err.message, 'error');
+                document.getElementById('uploadResult').innerHTML = 
+                    `<span class="error">Error: ${err.message}</span>`;
+            }
+        }
+
+        async function loadLibrary() {
+            try {
+                const res = await fetch(`${API_URL}/multimedia`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!res.ok) {
+                    throw new Error('Gagal memuat library');
+                }
+
+                const items = await res.json();
+                const listDiv = document.getElementById('libraryList');
+                
+                if (items.length === 0) {
+                    listDiv.innerHTML = '<p style="color: #8a8a86;">Belum ada file.</p>';
+                    return;
+                }
+
+                listDiv.innerHTML = items.map(item => `
+                    <div style="background: #1b1b1a; border: 1px solid #2a2a28; border-radius: 8px; padding: 12px; margin: 8px 0;">
+                        <strong>${item.title}</strong><br>
+                        <span style="color: #8a8a86; font-size: 12px;">
+                            ${item.mimeType.includes('audio') ? '🎵 Audio' : '📄 PDF'} • 
+                            ${formatBytes(item.size)} • 
+                            ${new Date(item.createdAt).toLocaleDateString()}
+                        </span>
+                    </div>
+                `).join('');
+                
+                log(`Library dimuat: ${items.length} items`, 'success');
+            } catch (err) {
+                log('Library error: ' + err.message, 'error');
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '-';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            let value = bytes;
+            let unitIndex = 0;
+            while (value >= 1024 && unitIndex < units.length - 1) {
+                value /= 1024;
+                unitIndex += 1;
+            }
+            return `${value.toFixed(1)} ${units[unitIndex]}`;
+        }
+
+        // Auto-login if token exists
+        if (token) {
+            document.getElementById('uploadBtn').disabled = false;
+            log('Token ditemukan di localStorage', 'success');
+        }
+    </script>
+</body>
+</html>
