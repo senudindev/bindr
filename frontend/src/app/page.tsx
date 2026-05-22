@@ -19,8 +19,8 @@ export default function Home() {
   }, [isAuthenticated, isLoading, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
-      <p className="animate-pulse">Redirecting...</p>
+    <div className="min-h-screen flex items-center justify-center bg-[var(--color-parchment)]">
+      <p className="animate-pulse text-[var(--color-ink-muted)] text-lg font-display">Opening Bindr...</p>
     </div>
   );
 }

@@ -1,0 +1,312 @@
+/* ── Warm Parchment Light Theme ── */
+:root {
+  /* Parchment base */
+  --color-parchment: #fdfcf9;
+  --color-parchment-warm: #f8f3ea;
+  --color-parchment-deep: #f2eadb;
+
+  /* Leather & wood tones */
+  --color-leather: #8c5e3c;
+  --color-leather-dark: #5c3a21;
+  --color-leather-light: #b8946e;
+  --color-wood: #a47148;
+  --color-wood-light: #c99b6c;
+
+  /* Accent */
+  --color-ink: #2c2416;
+  --color-ink-muted: #6b5e4a;
+  --color-ink-faint: #a39880;
+  --color-gold: #b8860b;
+  --color-gold-light: #d4a636;
+  --color-rust: #b8543a;
+  --color-sage: #7d8c6e;
+  --color-slate: #5c6b7a;
+
+  /* Semantic mappings */
+  --background: var(--color-parchment);
+  --foreground: var(--color-ink);
+  --border: #d9cfba;
+  --surface: #f5efe6;
+  --surface-elevated: #fdfcf9;
+  --input: #fdfcf9;
+  --primary: var(--color-leather);
+  --primary-foreground: #fdfcf9;
+  --secondary: #ede3d3;
+  --secondary-foreground: var(--color-ink);
+  --muted: #ede3d3;
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-gold);
+  --accent-foreground: #fdfcf9;
+
+  /* Transitions */
+  --theme-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ── Dark Mode (Midnight Reading) ── */
+[data-theme="dark"] {
+  --background: #1a1715;
+  --foreground: #e8dcc5;
+  --border: #3a3331;
+  --surface: #24211e;
+  --surface-elevated: #2d2826;
+  --input: #2d2826;
+  --primary: #b8860b;
+  --primary-foreground: #1a1716;
+  --secondary: #3a3331;
+  --secondary-foreground: #e8dcc5;
+  --muted: #3a3331;
+  --muted-foreground: #8c8173;
+  --accent: #b8860b;
+  --accent-foreground: #1a1716;
+}
+
+/* ── Base ── */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  transition: var(--theme-transition);
+}
+
+/* ── Utility Classes ── */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.surface-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.muted {
+  color: var(--muted-foreground);
+}
+
+.input-field {
+  background: var(--input);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--color-leather);
+  box-shadow: 0 0 0 3px rgba(140, 94, 60, 0.12);
+}
+
+.input-field::placeholder {
+  color: var(--color-ink-faint);
+}
+
+.button-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.button-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(140, 94, 60, 0.25);
+  background: var(--color-leather-dark);
+}
+
+.button-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.button-secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.button-secondary:hover {
+  border-color: var(--color-leather);
+  background: var(--color-parchment-deep);
+}
+
+.button-ghost {
+  background: transparent;
+  color: var(--muted-foreground);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.875rem;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.button-ghost:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+/* ── Typography ── */
+.font-display {
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+.font-body {
+  font-family: var(--font-geist-sans), "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+/* ── Scrollbar ── */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-faint);
+}
+
+/* ── Spring Animation ── */
+@keyframes spring-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.spring-in {
+  animation: spring-in 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* ── Theme Toggle ── */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-leather);
+}
+
+.theme-toggle-track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--secondary);
+  border-radius: 12px;
+  transition: background-color 0.3s ease;
+}
+
+[data-theme="dark"] .theme-toggle-track {
+  background: #4a3f35;
+}
+
+.theme-toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  background: var(--color-gold-light);
+  border-radius: 50%;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .theme-toggle-thumb {
+  transform: translateX(20px);
+  background: #c9a96a;
+}
+
+/* ── Book Spine Texture ── */
+.book-spine {
+  position: relative;
+  overflow: hidden;
+}
+
+.book-spine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.03) 2px,
+      rgba(255, 255, 255, 0.03) 4px
+    );
+  pointer-events: none;
+}
+
+/* ── Reading Log Card ── */
+.reading-log-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+.reading-log-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+/* ── Book Intelligence Panel ── */
+.book-intel-panel {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* ── Virtual Bookshelf 3D ── */
+.bookshelf-perspective {
+  perspective: 1200px;
+}
+
+.book-3d {
+  transform: rotateY(-8deg) rotateX(2deg);
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.book-3d:hover {
+  transform: rotateY(0deg) rotateX(0deg) translateY(-4px);
+}
